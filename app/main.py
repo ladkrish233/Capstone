@@ -1,6 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
@@ -21,7 +22,10 @@ async def lifespan(app:FastAPI):
     app.state.pool=await make_pool()
     tracker.set_pool(app.state.pool)
     app.state.brain=Brain(app.state.pool)
+    # One client for the app's lifetime: connections to STT/TTS are reused.
+    app.state.http=httpx.AsyncClient(timeout=60)
     yield
+    await app.state.http.aclose()
     tracker.set_pool(None)
     await app.state.pool.close()
 

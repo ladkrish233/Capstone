@@ -31,5 +31,5 @@ create table if not exists friend_tool_spills (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS reminders_no_dupes
-ON reminders (lower(text), remind_at)
-WHERE sent_at IS NULL;
+ON reminders (lower(title), due_at)
+WHERE status = 'pending';

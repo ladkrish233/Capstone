@@ -55,30 +55,30 @@ async def voice(request:Request,x_api_key:str|None = Header(default=None)):
         pcm=w.readframes(w.getnframes())
 
     t0=time.perf_counter()
-    async with httpx.AsyncClient(timeout=60) as c :
-        r = await call(c, "stt", f"{STT}/transcribe", content=pcm, headers={"X-STT-Key": STT_KEY})
-        text=r.json()["text"].strip()
-        t1=time.perf_counter()
-        if not text:
-            raise HTTPException(422, "did not hear anything")
-        try:
-            answer = (await request.app.state.brain.ask(text)).output
-        except UsageLimitExceeded:
-            answer= "I've reached my limit for now. Let's talk again a bit later."
-        except Exception:
-            log.exception("agent failed")
-            raise HTTPException(502, "agent unavailable")
-        t2=time.perf_counter()
+    c = request.app.state.http
+    r = await call(c, "stt", f"{STT}/transcribe", content=pcm, headers={"X-STT-Key": STT_KEY})
+    text=r.json()["text"].strip()
+    t1=time.perf_counter()
+    if not text:
+        raise HTTPException(422, "did not hear anything")
+    try:
+        answer = (await request.app.state.brain.ask(text)).output
+    except UsageLimitExceeded:
+        answer= "I've reached my limit for now. Let's talk again a bit later."
+    except Exception:
+        log.exception("agent failed")
+        raise HTTPException(502, "agent unavailable")
+    t2=time.perf_counter()
 
-        r = await call(c, "tts", f"{TTS}/speak/stream", json={"text": fit(answer)}, headers={"X-TTS-Key": TTS_KEY})
-        t3=time.perf_counter()
+    r = await call(c, "tts", f"{TTS}/speak/stream", json={"text": fit(answer)}, headers={"X-TTS-Key": TTS_KEY})
+    t3=time.perf_counter()
 
-        buf=io.BytesIO()
-        with wave.open(buf,"wb") as w:
-            w.setnchannels(1);w.setsampwidth(2);w.setframerate(RATE)
-            w.writeframes(r.content)
-        log.info("voice stt=%.1fs agent=%.1fs tts=%.1fs", t1 - t0, t2 - t1, t3 - t2)
-        return Response(buf.getvalue(),media_type="audio/wav", headers={
-        "X-Time-STT": f"{t1 - t0:.1f}", "X-Time-Agent": f"{t2 - t1:.1f}", "X-Time-TTS": f"{t3 - t2:.1f}"})
+    buf=io.BytesIO()
+    with wave.open(buf,"wb") as w:
+        w.setnchannels(1);w.setsampwidth(2);w.setframerate(RATE)
+        w.writeframes(r.content)
+    log.info("voice stt=%.1fs agent=%.1fs tts=%.1fs", t1 - t0, t2 - t1, t3 - t2)
+    return Response(buf.getvalue(),media_type="audio/wav", headers={
+    "X-Time-STT": f"{t1 - t0:.1f}", "X-Time-Agent": f"{t2 - t1:.1f}", "X-Time-TTS": f"{t3 - t2:.1f}"})
 
-        
+    
