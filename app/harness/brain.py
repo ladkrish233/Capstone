@@ -8,7 +8,7 @@ from app.harness.capabilities import build_capabilities
 from app.harness.config import MODEL
 from app.harness.sessions import load_history, today_id
 
-LIMITS=UsageLimits(request_limit=10,tool_calls_limit=8)
+LIMITS=UsageLimits(request_limit=10,tool_calls_limit=14)
 
 
 class Brain:

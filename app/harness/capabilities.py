@@ -1,22 +1,28 @@
 import logging
-
 from decimal import Decimal
 
 from pydantic_ai_harness import DetectLoops
+from pydantic_ai_harness.compaction import (
+    ClampOversizedMessages,
+    SummarizingCompaction,
+    WarnNearLimits,
+)
+from pydantic_ai_harness.conversation_search import (
+    ConversationSearch,
+    SnapshotHistorySource,
+)
+from pydantic_ai_harness.guardrails import InputGuardrail, OutputGuardrail
+from pydantic_ai_harness.planning import Planning
 from pydantic_ai_harness.prompt_injection_defender import PromptInjectionDefender
-from pydantic_ai_harness.guardrails import InputGuardrail,OutputGuardrail
-from pydantic_ai_harness.compaction import WarnNearLimits
-from pydantic_ai_harness.conversation_search import ConversationSearch,SnapshotHistorySource
-from pydantic_ai_harness.compaction import ClampOversizedMessages,SummarizingCompaction
 from pydantic_ai_harness.repair_tool_arguments import RepairToolArguments
-from pydantic_ai_harness.spend import PostgresSpendStore,Budget,SpendLimits
+from pydantic_ai_harness.spend import Budget, PostgresSpendStore, SpendLimits
 from pydantic_ai_harness.step_persistence import StepPersistence
 from pydantic_ai_harness.tool_output_limits import (
     Band,
+    Spill,
+    Summarize,
     ToolOutputLimits,
     Truncate,
-    Summarize,
-    Spill
 )
 
 from app.harness.guards import REDACT
@@ -47,9 +53,21 @@ def _tool_caps(pool):
                     ),
     ]
 
+
+def _plan_caps():
+    return [
+        Planning(
+            guidance=(
+                "Use write_plan only when the user asks for 2 or more separate actions. "
+                "For a single action, do it directly with no plan."
+            ),
+        ),
+    ]
+
+
 def _safety_caps(pool):
     return [
-        WarnNearLimits(max_iterations=10),
+        WarnNearLimits(max_iterations=16),
         InputGuardrail(guard=REDACT),
         OutputGuardrail(guard=REDACT),
         PromptInjectionDefender(block_high_risk=True,on_detection=_on_injection),
@@ -68,4 +86,4 @@ def _safety_caps(pool):
 
 
 def build_capabilities(store,pool):
-    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),]
+    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps()]
