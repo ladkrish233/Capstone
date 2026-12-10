@@ -48,6 +48,8 @@ async def add_reminder(reminder: Reminder) -> str:
         row = await tracker.add_reminder(reminder)
     except tracker.DB_ERRORS:
         return "Could not save the reminder right now."
+    if row is None:  # unique index on (title, due_at) skipped the insert
+        return "That reminder already exists."
     return f"Saved reminder {row['id']}: {reminder.title} at {due:%a %d %b %H:%M} IST."
 
 

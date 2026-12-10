@@ -49,10 +49,13 @@ async def voice(request:Request,x_api_key:str|None = Header(default=None)):
     body = await request.body()
     if not body or len(body)>  2_000_000:
         raise HTTPException(413,"audio missing or too long")
-    with wave.open(io.BytesIO(body)) as w:
-        if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 16000):
-            raise HTTPException(422, "send WAV: mono, 16-bit, 16000 Hz")
-        pcm=w.readframes(w.getnframes())
+    try:
+        with wave.open(io.BytesIO(body)) as w:
+            if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 16000):
+                raise HTTPException(422, "send WAV: mono, 16-bit, 16000 Hz")
+            pcm=w.readframes(w.getnframes())
+    except (wave.Error, EOFError):
+        raise HTTPException(422, "not a valid WAV file")
 
     t0=time.perf_counter()
     c = request.app.state.http

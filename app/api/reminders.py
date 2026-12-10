@@ -15,7 +15,10 @@ router=APIRouter()
 @router.post("/reminders", status_code=201)
 async def create_reminders(reminder: Reminder,x_api_key: str | None = Header(default=None)):
     check_key(x_api_key,"API_KEY")
-    return await add_reminder(reminder)
+    row = await add_reminder(reminder)
+    if row is None:
+        raise HTTPException(status_code=409, detail="Reminder already exists")
+    return row
 
 
 @router.get("/reminders")
