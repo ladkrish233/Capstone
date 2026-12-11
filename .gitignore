@@ -15,7 +15,8 @@ wheels/
 .dockerignore
 create_issues.ps1
 issues_created.csv
-tricky_out.txtstt-bench/
+tricky_out.txt
+stt-bench/
 *.tgz
 
 
