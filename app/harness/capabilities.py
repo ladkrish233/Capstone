@@ -38,7 +38,7 @@ def _memory_caps(store):
         StepPersistence(store,agent_name="friend"),
         ConversationSearch(SnapshotHistorySource(store),scope="all"),
         ClampOversizedMessages(max_part_chars=8000),
-        SummarizingCompaction(max_messages=30,keep_messages=12)
+        SummarizingCompaction(max_messages=60,keep_messages=20)
     ]
 
 def _tool_caps(pool):
