@@ -12,6 +12,7 @@ from app.api.voice import router as voice_router
 from app.api.warmup import router as warmup_router
 from app.harness.brain import Brain
 from app.harness.telementry import setup_telementry
+from app.voice.rtc import router as rtc_router
 from app.pool import make_pool
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ app.include_router(warmup_router)
 app.include_router(voice_router)
 app.include_router(chat_router)
 app.include_router(reminder_router)
+app.include_router(rtc_router)
 
 
 @app.get("/health")
