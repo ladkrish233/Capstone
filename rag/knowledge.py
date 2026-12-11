@@ -13,10 +13,10 @@ def search_notes(query: str) -> str:
     t0 = time.perf_counter()
     try:
         result = search(query, k=K)
-    except Exception as e:
-        print("search failed:", type(e).__name__)
+    except Exception:
+        log.exception("search failed")
         return "Search is unavailable right now."
-        log.info("search total=%.1fs hits=%d", time.perf_counter() - t0, len(result))
+    log.info("search total=%.1fs hits=%d", time.perf_counter() - t0, len(result))
     hits = [(doc, dist) for doc, dist in result if dist <= MAX_DISTANCE]
     if not hits:
         return "No relavant notes found."

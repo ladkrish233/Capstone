@@ -7,6 +7,7 @@ import wave
 import httpx
 from dotenv import load_dotenv
 from fastapi import APIRouter, Header, HTTPException, Request, Response
+from pydantic_ai.exceptions import UsageLimitExceeded
 
 from app.security import check_key
 
@@ -48,34 +49,39 @@ async def voice(request:Request,x_api_key:str|None = Header(default=None)):
     body = await request.body()
     if not body or len(body)>  2_000_000:
         raise HTTPException(413,"audio missing or too long")
-    with wave.open(io.BytesIO(body)) as w:
-        if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 16000):
-            raise HTTPException(422, "send WAV: mono, 16-bit, 16000 Hz")
-        pcm=w.readframes(w.getnframes())
+    try:
+        with wave.open(io.BytesIO(body)) as w:
+            if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, 16000):
+                raise HTTPException(422, "send WAV: mono, 16-bit, 16000 Hz")
+            pcm=w.readframes(w.getnframes())
+    except (wave.Error, EOFError):
+        raise HTTPException(422, "not a valid WAV file")
 
     t0=time.perf_counter()
-    async with httpx.AsyncClient(timeout=60) as c :
-        r = await call(c, "stt", f"{STT}/transcribe", content=pcm, headers={"X-STT-Key": STT_KEY})
-        text=r.json()["text"].strip()
-        t1=time.perf_counter()
-        if not text:
-            raise HTTPException(422, "did not hear anything")
-        try:
-            answer = (await request.app.state.brain.ask(text)).output
-        except Exception:
-            log.exception("agent failed")
-            raise HTTPException(502, "agent unavailable")
-        t2=time.perf_counter()
+    c = request.app.state.http
+    r = await call(c, "stt", f"{STT}/transcribe", content=pcm, headers={"X-STT-Key": STT_KEY})
+    text=r.json()["text"].strip()
+    t1=time.perf_counter()
+    if not text:
+        raise HTTPException(422, "did not hear anything")
+    try:
+        answer = (await request.app.state.brain.ask(text)).output
+    except UsageLimitExceeded:
+        answer= "I've reached my limit for now. Let's talk again a bit later."
+    except Exception:
+        log.exception("agent failed")
+        raise HTTPException(502, "agent unavailable")
+    t2=time.perf_counter()
 
-        r = await call(c, "tts", f"{TTS}/speak/stream", json={"text": fit(answer)}, headers={"X-TTS-Key": TTS_KEY})
-        t3=time.perf_counter()
+    r = await call(c, "tts", f"{TTS}/speak/stream", json={"text": fit(answer)}, headers={"X-TTS-Key": TTS_KEY})
+    t3=time.perf_counter()
 
-        buf=io.BytesIO()
-        with wave.open(buf,"wb") as w:
-            w.setnchannels(1);w.setsampwidth(2);w.setframerate(RATE)
-            w.writeframes(r.content)
-        log.info("voice stt=%.1fs agent=%.1fs tts=%.1fs", t1 - t0, t2 - t1, t3 - t2)
-        return Response(buf.getvalue(),media_type="audio/wav", headers={
-        "X-Time-STT": f"{t1 - t0:.1f}", "X-Time-Agent": f"{t2 - t1:.1f}", "X-Time-TTS": f"{t3 - t2:.1f}"})
+    buf=io.BytesIO()
+    with wave.open(buf,"wb") as w:
+        w.setnchannels(1);w.setsampwidth(2);w.setframerate(RATE)
+        w.writeframes(r.content)
+    log.info("voice stt=%.1fs agent=%.1fs tts=%.1fs", t1 - t0, t2 - t1, t3 - t2)
+    return Response(buf.getvalue(),media_type="audio/wav", headers={
+    "X-Time-STT": f"{t1 - t0:.1f}", "X-Time-Agent": f"{t2 - t1:.1f}", "X-Time-TTS": f"{t3 - t2:.1f}"})
 
-        
+    

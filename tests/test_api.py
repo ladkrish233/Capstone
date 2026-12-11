@@ -1,10 +1,20 @@
 import os
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 
 client = TestClient(app, headers={"x-api-key": os.environ["API_KEY"]})
+
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _lifespan():
+    # runs app startup so the shared DB pool exists
+    with client:
+        yield
+
 
 REMINDER = {
     "title": "Team meeting",
@@ -32,6 +42,15 @@ def test_lead_minutes_above_240_returns_422():
     r = client.post("/reminders", json={**REMINDER, "lead_minutes": 300})
     assert r.status_code == 422
     assert client.get("/reminders").json() == []
+
+
+def test_voice_with_non_wav_returns_422():
+    assert client.post("/voice", content=b"not a wav file").status_code == 422
+
+
+def test_duplicate_reminder_returns_409():
+    assert client.post("/reminders", json=REMINDER).status_code == 201
+    assert client.post("/reminders", json=REMINDER).status_code == 409
 
 
 def test_delete_reminder_then_delete_again():
