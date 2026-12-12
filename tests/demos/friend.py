@@ -2,7 +2,7 @@ import asyncio
 
 from app.cost import run_cost
 from app.db import add_cost_event
-from notebook.tools_demo import agent
+from tests.demos.tools_demo import agent
 
 
 async def main():

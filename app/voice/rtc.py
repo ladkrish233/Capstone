@@ -1,8 +1,10 @@
 import asyncio
 
-from fastapi import APIRouter,Header,Request
+from fastapi import APIRouter, Header, Request
 from pipecat.transports.smallwebrtc.request_handler import (
-    SmallWebRTCPatchRequest,SmallWebRTCRequest,SmallWebRTCRequestHandler
+    SmallWebRTCPatchRequest,
+    SmallWebRTCRequest,
+    SmallWebRTCRequestHandler,
 )
 
 from app.security import check_key

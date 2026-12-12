@@ -1,6 +1,6 @@
 import asyncio
 
-from notebook.tools_demo import agent
+from tests.demos.tools_demo import agent
 
 
 async def main():

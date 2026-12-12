@@ -11,15 +11,15 @@ from app.api.reminders import router as reminder_router
 from app.api.voice import router as voice_router
 from app.api.warmup import router as warmup_router
 from app.harness.brain import Brain
-from app.harness.telementry import setup_telementry
-from app.voice.rtc import router as rtc_router
+from app.harness.telemetry import setup_telemetry
 from app.pool import make_pool
+from app.voice.rtc import router as rtc_router
 
 logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
-    setup_telementry()  # before Brain so agents are instrumented
+    setup_telemetry()  # before Brain so agents are instrumented
     app.state.pool=await make_pool()
     tracker.set_pool(app.state.pool)
     app.state.brain=Brain(app.state.pool)

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import logfire
 from dotenv import load_dotenv
-from pydantic_ai import Agent,Tool
+from pydantic_ai import Agent, Tool
 
 from app.agent.tools import (
     add_checkin,
@@ -18,7 +18,7 @@ from app.agent.tools import (
 load_dotenv()
 
 MODEL=os.environ["AGENT_MODEL"]
-prompt_path=Path(__file__).parent.parent.parent / "prompts" / "friend_v4.md"
+prompt_path=Path(__file__).parent.parent / "prompts" / "friend_v4.md"
 BASE_INSTRUCTION=prompt_path.read_text(encoding="utf-8").replace(
     "{time}","shown in Current time line"
 )

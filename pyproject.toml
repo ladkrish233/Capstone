@@ -62,5 +62,5 @@ exclude = ["services/tts"]
 ignore = ["BLE001", "PLW1510", "DTZ002"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests/unit"]
 pythonpath = ["."]

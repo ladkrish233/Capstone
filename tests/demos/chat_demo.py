@@ -1,4 +1,4 @@
-from notebook.tools_demo import agent
+from tests.demos.tools_demo import agent
 
 message_history = []
 

@@ -1,6 +1,6 @@
 """Run the 10 output tests through the friend and flag replies that are not speakable.
 
-Run from the project folder:  python -m notebook.output_check
+Run from the project folder:  python -m tests.checks.output_check
 Before running, save a few reminders for today so the time tests mean something.
 """
 
@@ -61,7 +61,7 @@ def check(reply: str, max_sentences: int) -> list[str]:
 
 def main() -> None:
     # Imported here so the check() function can be tested without the agent.
-    from notebook.tools_demo import agent
+    from tests.demos.tools_demo import agent
 
     passed = 0
     for number, (message, max_sentences) in enumerate(TESTS, start=1):

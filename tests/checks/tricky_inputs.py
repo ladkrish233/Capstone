@@ -127,7 +127,7 @@ def tools_called(result):
 
 
 def main():
-    from notebook.tools_demo import agent
+    from tests.demos.tools_demo import agent
 
     auto_pass = auto_total = 0
     for i, c in enumerate(CASES, 1):

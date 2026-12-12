@@ -13,7 +13,7 @@ from rag.knowledge import search_notes
 
 load_dotenv()
 
-prompt_path = Path(__file__).parent.parent / "prompts" / "friend_v4.md"
+prompt_path = Path(__file__).parent.parent.parent / "app" / "prompts" / "friend_v4.md"
 instruction = prompt_path.read_text(encoding="utf-8").replace(
     "{today}", datetime.today().isoformat()
 )
