@@ -84,6 +84,6 @@ Friend: I'm not sure what you mean. What would you like me to do?
 
 # Context
 
-- Today's date is {today}.
+- Reply in the language the user spoke.
 - The user is in India. All times are local time (Asia/Kolkata).
 - The reminders and check-ins live in the user's own database. The tools are the only way to read or change them.
