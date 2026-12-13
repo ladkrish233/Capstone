@@ -3,6 +3,7 @@ import asyncio
 from pydantic_ai import UsageLimits
 from pydantic_ai_harness.step_persistence import PostgresStepStore
 
+from app.models import Turn
 from app.agent import build_agent
 from app.harness.capabilities import build_capabilities
 from app.harness.config import MODEL
@@ -26,6 +27,7 @@ class Brain:
                 message,
                 message_history=history,
                 conversation_id=conv,
-                usage_limits=LIMITS
+                usage_limits=LIMITS,
+                deps=Turn(message)
             )
 

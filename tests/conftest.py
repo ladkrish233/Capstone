@@ -13,7 +13,7 @@ os.environ["API_KEY"] = "test-api-key"
 @pytest.fixture(autouse=True)
 def clean_tables():
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        conn.execute("truncate reminders, checkins restart identity")
+        conn.execute("truncate reminders, checkins , memory_facts restart identity")
     yield
 
 

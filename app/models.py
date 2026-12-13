@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 from typing import Literal
-
+from dataclasses import dataclass
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -34,3 +34,7 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     answer:str
+
+@dataclass
+class Turn:
+    text:str
