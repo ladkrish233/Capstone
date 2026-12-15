@@ -3,8 +3,9 @@ from pathlib import Path
 
 import logfire
 from dotenv import load_dotenv
-from pydantic_ai import Agent,Tool
+from pydantic_ai import Agent, Tool
 
+from app.models import Turn
 from app.agent.tools import (
     add_checkin,
     add_reminder,
@@ -13,12 +14,14 @@ from app.agent.tools import (
     list_checkins,
     list_reminders,
     search_knowledge,
+    profile_line,
+    remember_fact
 )
 
 load_dotenv()
 
 MODEL=os.environ["AGENT_MODEL"]
-prompt_path=Path(__file__).parent.parent.parent / "prompts" / "friend_v4.md"
+prompt_path=Path(__file__).parent.parent / "prompts" / "friend_v4.md"
 BASE_INSTRUCTION=prompt_path.read_text(encoding="utf-8").replace(
     "{time}","shown in Current time line"
 )
@@ -34,7 +37,8 @@ TOOL_EFFECTS={
     list_reminders:READ,
     search_knowledge:READ,
     add_checkin:WRITE,
-    add_reminder:WRITE
+    add_reminder:WRITE,
+    remember_fact:WRITE,
 }
 
 def build_tools():
@@ -43,7 +47,8 @@ def build_tools():
 def build_agent(model : str | None = None,capabilities=None)->Agent:
     return Agent(
         MODEL or model,
-        instructions=[BASE_INSTRUCTION,current_time_line],
+        instructions=[BASE_INSTRUCTION,current_time_line,profile_line],
         tools=build_tools(),
         capabilities=capabilities or [],
+        deps_type=Turn
     )

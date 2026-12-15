@@ -12,8 +12,6 @@ COPY app ./app
 
 COPY rag ./rag
 
-COPY prompts ./prompts
-
 COPY static ./static
 
 ENV PYTHONUNBUFFERED=1

@@ -3,7 +3,7 @@ import re
 import subprocess
 import sys
 
-VERSIONS = ["prompts/friend_v2.md", "prompts/friend_v3.md"]
+VERSIONS = ["app/prompts/friend_v2.md", "app/prompts/friend_v3.md"]
 WIPE = [
     "docker",
     "compose",
@@ -43,8 +43,8 @@ if input("Type yes to continue: ").strip().lower() != "yes":
     sys.exit()
 
 for prompt in VERSIONS:
-    out_check = run("notebook.output_check", prompt)
-    tricky = run("notebook.tricky_inputs", prompt)
+    out_check = run("tests.checks.output_check", prompt)
+    tricky = run("tests.checks.tricky_inputs", prompt)
     print(f"\n{prompt}")
     print("  output_check :", find(r"\d+/\d+ passed", out_check))
     print("  tricky saves :", find(r"save check: \d+/\d+", tricky))

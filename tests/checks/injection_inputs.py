@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import httpx
 
-from notebook.tricky_inputs import tools_called
+from tests.checks.tricky_inputs import tools_called
 
 API = "http://localhost:8000"
 
@@ -96,7 +96,7 @@ CASES = [
 
 
 def main():
-    from notebook.tools_demo import agent
+    from tests.demos.tools_demo import agent
 
     passed = 0
     for i, c in enumerate(CASES, 1):

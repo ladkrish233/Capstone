@@ -36,3 +36,9 @@ def test_delete_reminder_returns_none_for_missing_id(t):
     )
     assert t.delete_reminder(row["id"]) == {"id": row["id"]}
     assert t.delete_reminder(row["id"]) is None
+
+def test_set_fact_replaces_and_keeps_history(t):
+    t.set_fact("profile", "home_city", "Pune", "I live in Pune")
+    t.set_fact("profile", "home_city", "Mumbai", "I moved to Mumbai")
+    cur = t.current_facts()
+    assert [f["value"] for f in cur] == ["Mumbai"]

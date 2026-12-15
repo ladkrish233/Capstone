@@ -1,6 +1,6 @@
 from app.cost import run_cost
 from app.db import add_cost_event
-from notebook.tools_demo import agent
+from tests.demos.tools_demo import agent
 
 result = agent.run_sync("Plan but day")
 print(result.output)

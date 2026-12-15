@@ -2,6 +2,7 @@ import logging
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic_ai.exceptions import UsageLimitExceeded
+
 from app.models import ChatRequest, ChatResponse
 from app.security import check_key
 
