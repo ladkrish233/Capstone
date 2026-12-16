@@ -52,7 +52,7 @@ def init_table():
         get_engine().init_vectorstore_table(table_name=TABLE, vector_size=VECTOR_SIZE)
     except Exception as e:  # fails if the table already exists
         if "already exist" in str(e):
-            print("table already exists,skippings")
+            print("table already exists, skipping")
         else:
             raise
 
