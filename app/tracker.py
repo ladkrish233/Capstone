@@ -15,6 +15,8 @@ from app.models import CheckIn, Reminder
 
 TZ = ZoneInfo("Asia/Kolkata")
 
+_AT="due_at - make_interval(mins => lead_minutes)"
+
 # What callers should catch when the database is unavailable or a query fails.
 DB_ERRORS = (asyncpg.PostgresError, asyncpg.InterfaceError, OSError)
 
@@ -117,3 +119,17 @@ async def refract_facts(fact_id:int)->bool:
         "where id=$1 and status='current'",fact_id
     )
     return r=="UPDATE 1"
+
+
+async def tick(now:datetime)->list[dict]:
+    rows = await _get_pool().fetch(
+        f"update reminders set status = case "
+        f"when {_AT} <= $1 - interval '30 minutes' then 'missed' else 'fired' end "
+        f"where status='pending' and {_AT} <= $1 "
+        f"returning id, title, due_at, status", now)
+    return [dict(r) for r in rows if r['status']=='fired']
+
+async def release(reminder_id:int)->None:
+    await _get_pool().execute(
+        "update reminders set status='pending where id=$1",reminder_id
+    )

@@ -47,3 +47,7 @@ create table if not exist memory_facts(
 
 create unique index if not exists memory_facts_one_current
 on memory_facts (category, key) where status = 'current';
+
+alter table reminders drop constraint if exists reminders_status_check;
+alter table reminders add constraint reminders_status_check
+    check (status in ('pending', 'fired', 'done', 'missed'));
