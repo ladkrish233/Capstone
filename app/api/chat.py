@@ -20,6 +20,6 @@ async def chat(request:Request,req:ChatRequest,x_api_key: str | None = Header(de
         answer= "I've reached my limit for now. Let's talk again a bit later."
     except Exception :
         logger.exception("agent failed")
-        raise HTTPException(status_code=502,detail="agent unavailabe")
+        raise HTTPException(status_code=502,detail="agent unavailable")
     return ChatResponse(answer=answer)
 
