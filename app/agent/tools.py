@@ -86,7 +86,7 @@ def search_knowledge(query: str) -> str:
 
 async def remember_fact(ctx:RunContext[Turn],category: str, key: str, value: str)->str:
     """Save one lasting fact the user told you about themselves."""
-    key=key.strip().lower.replace(" ","_")[:40]
+    key=key.strip().lower().replace(" ","_")[:40]
     value=value.strip()[:200]
     if category not in CATEGORIES or not key or not value:
         raise ModelRetry(f"category must be one of {sorted(CATEGORIES)}; key and value must not be empty")

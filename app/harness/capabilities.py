@@ -13,6 +13,7 @@ from pydantic_ai_harness.conversation_search import (
 )
 from pydantic_ai_harness.guardrails import InputGuardrail, OutputGuardrail
 from pydantic_ai_harness.planning import Planning
+from pydantic_ai.capabilities import ModelFallback
 from pydantic_ai_harness.prompt_injection_defender import PromptInjectionDefender
 from pydantic_ai_harness.repair_tool_arguments import RepairToolArguments
 from pydantic_ai_harness.spend import Budget, PostgresSpendStore, SpendLimits
@@ -29,6 +30,10 @@ from app.harness.guards import REDACT
 from app.harness.spillstore import PostgresSpillStore
 
 log=logging.getLogger(__name__)
+
+def _model_caps():
+    fb = os.environ.get("AGENT_FALLBACK_MODEL")
+    return [ModelFallback(fb)] if fb else []
 
 def _on_injection(ctx,call,verdict):
     log.warning("injection blocked in %s (risk=%s)", call.tool_name, verdict.risk_level)
@@ -86,4 +91,4 @@ def _safety_caps(pool):
 
 
 def build_capabilities(store,pool):
-    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps()]
+    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps(),*_model_caps()]

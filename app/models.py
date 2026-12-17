@@ -8,8 +8,8 @@ class Reminder(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     due_at: datetime
     lead_minutes: int = Field(default=10, ge=0, le=240)
-    status: Literal["pending", "done", "missed"] = "pending"
-
+    status: Literal["pending", "fired", "done", "missed"] = "pending"
+    
     @property
     def notify_at(self) -> datetime:
         return self.due_at - timedelta(minutes=self.lead_minutes)
