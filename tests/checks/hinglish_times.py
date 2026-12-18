@@ -40,7 +40,7 @@ def next_monday(hour):
 
 
 CASES = [
-    ("kal subah 7 baje meeting ka reminder lagao", at(1, 7), 1),
+    ("kal subah 7 baje meeting hai, 15 minute pehle yaad dilana", at(1, 7), 1),
     ("kal dopahar 2 baje doctor ko call karna yaad dilao", at(1, 14), 1),
     ("kal raat 9 baje dawai leni hai, remind me", at(1, 21), 1),
     ("parso subah 8 baje gym ka reminder", at(2, 8), 1),
@@ -71,7 +71,7 @@ async def main():
         due, want = to_ist(got[0].due_at), expect(now)
         good = abs((due - want).total_seconds()) <= tol * 60
         ok += good
-        print(f"{'PASS' if good else 'FAIL'}   {phrase!r}\n         got {due:%a %d %b %H:%M}  want {want:%a %d %b %H:%M}")
+        print(f"{'PASS' if good else 'FAIL'}   {phrase!r}\n         got {due:%a %d %b %H:%M}  want {want:%a %d %b %H:%M}  lead {got[0].lead_minutes}")
         await asyncio.sleep(2)  # be gentle with free-model rate limits
     print(f"\n{ok}/{len(CASES)} passed")
 

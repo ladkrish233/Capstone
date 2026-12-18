@@ -40,8 +40,9 @@ async def list_reminders() -> str:
 
 async def add_reminder(reminder: Reminder) -> str:
     """Save a reminder. Use this when the user asks to be reminded of something.
-    due_at is the time to remind them, and lead_minutes is how many minutes
-    before that to notify them."""
+    due_at is the exact time the user wants to be reminded. Set lead_minutes to 0
+    unless the user asks for an early warning (for example "10 minute pehle"); then
+    due_at is the event time and lead_minutes is the warning."""
     due = to_ist(reminder.due_at)
     if due < datetime.now(TZ):
         raise ModelRetry("That time is in the past. Use a future date.")
