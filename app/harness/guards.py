@@ -1,4 +1,8 @@
-from pydantic_ai_harness.guardrails.detectors import for_text,personal_data,secret_data
+from pydantic_ai_harness.guardrails.detectors import (
+    for_text,
+    personal_data,
+    secret_data,
+)
 
 _SECRET=secret_data(
     extra={"password": r"(?i)\b(?:password|passcode|pin|otp)\s*(?:is|:|=)\s*\S+"}

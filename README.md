@@ -31,18 +31,18 @@ uv sync
 Create the tables by running the schema against your database:
 
 ```bash
-psql "$DATABASE_URL" -f db/schema.sql
+psql "$DATABASE_URL" -f deploy/sql/schema.sql
 ```
 
-Or use Docker, which starts the API and PostgreSQL together (set `POSTGRES_PASSWORD` in `.env`) and creates the tables from `db/schema.sql` on first start:
+Or use Docker, which starts the API and PostgreSQL together (set `POSTGRES_PASSWORD` in `.env`) and creates the tables from `deploy/sql/schema.sql` on first start:
 
 ```bash
-docker compose up --build
+docker compose -f deploy/docker-compose.yml up --build
 ```
 
-To rebuild the tables, remove the database volume with `docker compose down -v`.
+To rebuild the tables, remove the database volume with `docker compose -f deploy/docker-compose.yml down -v`.
 
-If you already have a database from an older version, note that `reminders.due_at` is now `timestamptz`. `db/fix_tz.sql` converts an old column. Run it once only, because it shifts times if applied twice.
+If you already have a database from an older version, note that `reminders.due_at` is now `timestamptz`. `deploy/sql/fix_tz.sql` converts an old column. Run it once only, because it shifts times if applied twice.
 
 ## Configure
 
@@ -60,7 +60,7 @@ Create a `.env` file in the project root. Never commit it. The app reads these w
 | `TTS_RATE` | optional, TTS sample rate, default `22050` |
 | `EMBED_URL`, `EMBED_KEY` | embedding service and its key |
 | `LOGFIRE_TOKEN` | optional. Without it, no telemetry is sent |
-| `OPENROUTER_API_KEY` | key for the notes search and the experiments in `notebook/` |
+| `OPENROUTER_API_KEY` | key for the notes search and the experiments in `tests/demos/` |
 
 ## Run
 
@@ -114,14 +114,14 @@ uv run python -m pytest -v
 
 Tests use the `friend_test` database, which is emptied before each test. Make sure `TEST_DATABASE_URL` points to it. The tests set their own `API_KEY`, so your `.env` value does not matter.
 
-`tests/check_*.py` are manual scripts, not tests. They need real services, and `check_voice.py` records from your microphone.
+`tests/checks/` and `tests/demos/` are manual scripts, not tests. They need real services, and `check_voice.py` records from your microphone.
 
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request:
 
 1. `ruff check .`
-2. load `db/schema.sql` into a Postgres service
+2. load `deploy/sql/schema.sql` into a Postgres service
 3. `pytest`, with dummy values for the service URLs and keys (no network calls)
 4. a gitleaks secret scan
 

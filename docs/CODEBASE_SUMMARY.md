@@ -153,17 +153,17 @@ Text from notes or users is treated as data, not instructions.
 
 ## 5. Database
 
-Defined in `db/schema.sql`. Postgres with the `vector` extension.
+Defined in `deploy/sql/schema.sql`. Postgres with the `vector` extension.
 
 | Table | Columns | Read / written by |
 |---|---|---|
 | `reminders` | `id` serial PK, `title` text, `due_at` timestamp, `lead_minutes` int 0-240 (default 10), `status` pending/done/missed | `app/db.py` (REST), `app/agent.py` (tools), `tests/conftest.py` (truncate) |
 | `checkins` | `id` serial PK, `kind` meal/gym/sleep/mood, `note` text, `at` timestamp default now() | `app/db.py`, `app/agent.py`, `tests/conftest.py` |
-| `cost_events` | `id`, `at`, `model`, `input_tokens`, `output_tokens`, `cost_usd` | `add_cost_event` in `app/db.py`. Called only from `notebook/` |
+| `cost_events` | `id`, `at`, `model`, `input_tokens`, `output_tokens`, `cost_usd` | `add_cost_event` in `app/db.py`. Called only from `scripts/` |
 | `chat_runs` | `id` bigserial, `session_id`, `messages` jsonb, `created_at` timestamptz; index on `(session_id, id desc)` | Nothing. Not used yet |
 | `chunks` (not in schema.sql) | Made by `langchain_postgres` (`init_vectorstore_table`, vector size 768) | `rag/store.py` |
 
-`db/fix_tz.sql` changes `reminders.due_at` to `timestamptz`, treating old values as UTC.
+`deploy/sql/fix_tz.sql` changes `reminders.due_at` to `timestamptz`, treating old values as UTC.
 `schema.sql` was not updated to match.
 
 ## 6. RAG / notes
@@ -315,8 +315,8 @@ uv sync
 
 # 2. database (needs POSTGRES_PASSWORD in .env), then schema
 docker compose up -d db
-uv run python apply_sql.py db/schema.sql
-uv run python apply_sql.py db/fix_tz.sql
+uv run python apply_sql.py deploy/sql/schema.sql
+uv run python apply_sql.py deploy/sql/fix_tz.sql
 
 # 3. services, each in its own terminal (set the *_KEY env vars first)
 cd services/embed && uv run uvicorn main:app --port 8001

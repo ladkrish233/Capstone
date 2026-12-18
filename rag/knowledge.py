@@ -19,7 +19,7 @@ def search_notes(query: str) -> str:
     log.info("search total=%.1fs hits=%d", time.perf_counter() - t0, len(result))
     hits = [(doc, dist) for doc, dist in result if dist <= MAX_DISTANCE]
     if not hits:
-        return "No relavant notes found."
+        return "No relevant notes found."
     blocks = []
     for i, (doc, dis) in enumerate(hits, 1):
         m = doc.metadata

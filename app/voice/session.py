@@ -9,8 +9,9 @@ from pipecat.transports.base_transport import TransportParams
 from pipecat.transports.smallwebrtc.transport import SmallWebRTCTransport
 from pipecat.workers.runner import WorkerRunner
 
-from app.voice.hosted import HostedSTT,HostedTTS
 from app.voice.brain_proc import BrainProcessor
+from app.voice.hosted import HostedSTT, HostedTTS
+
 
 async def run_session(connection,brain,client:httpx.AsyncClient):
     env=os.environ

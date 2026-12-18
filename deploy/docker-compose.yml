@@ -7,16 +7,18 @@ services:
       POSTGRES_DB: friend
     volumes:
       - db-data:/var/lib/postgresql
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql
     ports:
       - "5433:5432"
 
   api:
-    build: .
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
     depends_on:
       - db
     env_file:
-      - .env
+      - ../.env
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/friend
     ports:
