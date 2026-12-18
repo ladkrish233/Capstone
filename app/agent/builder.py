@@ -46,9 +46,10 @@ def build_tools():
 
 def build_agent(model : str | None = None,capabilities=None)->Agent:
     return Agent(
-        MODEL or model,
+        model or MODEL,
         instructions=[BASE_INSTRUCTION,current_time_line,profile_line],
         tools=build_tools(),
         capabilities=capabilities or [],
-        deps_type=Turn
+        deps_type=Turn,
+        model_settings={"timeout": 20},
     )
