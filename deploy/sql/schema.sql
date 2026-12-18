@@ -34,7 +34,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS reminders_no_dupes
 ON reminders (lower(title), due_at)
 WHERE status = 'pending';
 
-create table if not exist memory_facts(
+create table if not exists memory_facts(
     id serial primary key,
     category text not null,
     key text not null,
@@ -43,7 +43,7 @@ create table if not exist memory_facts(
     status text not null default 'current',
     valid_from timestamptz not null default now(),
     valid_to timestamptz
-)
+);
 
 create unique index if not exists memory_facts_one_current
 on memory_facts (category, key) where status = 'current';
