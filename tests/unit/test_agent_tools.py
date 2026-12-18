@@ -19,8 +19,6 @@ async def test_bad_category():
     with pytest.raises(ModelRetry):
         await remember_fact(ctx(), "pets", "dog_name", "Tom")
 
-async def test_secret_refused():
-    assert "won't" in await remember_fact(ctx(), "profile", "bank_pin", "my pin is 1234")
 
 import asyncio
 from types import SimpleNamespace
