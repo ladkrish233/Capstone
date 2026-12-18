@@ -96,7 +96,7 @@ async def list_checkins(limit: int | None = None) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-async def set_fact(category:str,key:str,evidence:str,value:str)->None:
+async def set_fact(category:str,key:str,value:str,evidence:str)->None:
     async with _get_pool().acquire() as c , c.transaction():
         await c.execute(
             "update memory_facts set status='superseded' , valid_to=now() "
@@ -109,13 +109,13 @@ async def set_fact(category:str,key:str,evidence:str,value:str)->None:
 
 async def current_facts()->list[dict]:
     rows= await _get_pool().fetch(
-        "select id,category,key,value from memory_facts"
+        "select id,category,key,value from memory_facts "
         "where status='current' order by valid_from desc limit 30")
     return [dict(r) for r in rows] 
 
 async def refract_facts(fact_id:int)->bool:
     r=await _get_pool().execute(
-        "update memory_facts set status='retracted',valid_to=now()"
+        "update memory_facts set status='retracted',valid_to=now() "
         "where id=$1 and status='current'",fact_id
     )
     return r=="UPDATE 1"
