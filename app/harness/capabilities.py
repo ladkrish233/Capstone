@@ -29,6 +29,7 @@ from pydantic_ai_harness.tool_output_limits import (
 
 from app.harness.guards import REDACT
 from app.harness.spillstore import PostgresSpillStore
+from app.mcp import mcp_caps
 
 log=logging.getLogger(__name__)
 
@@ -89,7 +90,8 @@ def _safety_caps(pool):
             ),
     ]
 
-
+def _mcp_caps():
+    return mcp_caps()
 
 def build_capabilities(store,pool):
-    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps(),*_model_caps()]
+    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps(),*_model_caps(),*_mcp_caps()]
