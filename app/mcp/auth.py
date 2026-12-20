@@ -14,7 +14,6 @@ GOOGLE_SCOPES = {
     "drive": [G + "drive.readonly"],
 }
 
-
 def _store():
     return PostgreSQLStore(url=os.environ["DATABASE_URL"],table_name="mcp_oauth")
 
