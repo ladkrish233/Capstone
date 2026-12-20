@@ -6,10 +6,31 @@ from typing import Any
 from fastmcp.client.auth import OAuth
 from key_value.aio.stores.postgresql import PostgreSQLStore
 
+G = "https://www.googleapis.com/auth/"
+# Read-only scopes first: a write tool then fails at Google even if it slips past our ask list.
+GOOGLE_SCOPES = {
+    "calendar": [G + "calendar.calendarlist.readonly", G + "calendar.events.freebusy", G + "calendar.events.readonly"],
+    "gmail": [G + "gmail.readonly"],
+    "drive": [G + "drive.readonly"],
+}
+
+
+def _store():
+    return PostgreSQLStore(url=os.environ["DATABASE_URL"],table_name="mcp_oauth")
+
+
 def _oauth(name : str)->OAuth:
     """Browser sign-in once; tokens are saved in Postgres (table mcp_oauth) and reused."""
-    return OAuth(token_storage=PostgreSQLStore(url=os.environ["DATABASE_URL"],table_name="mcp_oauth"))
+    return OAuth(token_storage=_store())
 
+def _google(name:str)->OAuth:
+    return OAuth(
+        scopes=[*GOOGLE_SCOPES[name], "offline_access"],
+        client_id=os.environ["GOOGLE_CLIENT_ID"],
+        client_secret=os.environ["GOOGLE_CLIENT_SECRET"],
+        issuer="https://accounts.google.com",
+        callback_port=8765,
+        token_storage=_store()
+)
 
-
-AUTH: dict[str, Callable[[str], Any]] = {"oauth": _oauth}
+AUTH: dict[str, Callable[[str], Any]] = {"oauth": _oauth, "google": _google}

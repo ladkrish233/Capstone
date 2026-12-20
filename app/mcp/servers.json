@@ -1,17 +1,35 @@
 {
-    "mcpServers": {
-      "fetch": {
-        "kind": "stdio",
-        "command": "uvx",
-        "args": ["mcp-server-fetch"],
-        "allow": ["fetch"]
-      },
-      "beehive": {
-        "kind": "http",
-        "url": "https://beehive-mcp.fastmcp.app/mcp",
-        "auth": "oauth",
-        "allow": ["get_leave_balance", "get_leave_types", "get_holidays", "check_leave"],
-        "ask": ["apply_leave"]
-      }
+  "mcpServers": {
+    "fetch": {"kind": "stdio", "command": "uvx", "args": ["mcp-server-fetch"], "allow": ["fetch"]},
+    "beehive": {
+      "kind": "http",
+      "url": "https://beehive-mcp.fastmcp.app/mcp",
+      "auth": "oauth",
+      "allow": ["get_leave_balance", "get_leave_types", "get_holidays", "check_leave"],
+      "ask": ["apply_leave"]
+    },
+    "calendar": {
+      "kind": "http",
+      "url": "https://calendarmcp.googleapis.com/mcp/v1",
+      "auth": "google",
+      "enabled": false,
+      "allow": ["list_calendars", "list_events", "get_event", "search_events", "suggest_time"],
+      "ask": ["create_event", "update_event", "delete_event", "respond_to_event"]
+    },
+    "gmail": {
+      "kind": "http",
+      "url": "https://gmailmcp.googleapis.com/mcp/v1",
+      "auth": "google",
+      "enabled": false,
+      "allow": ["search_threads", "get_thread", "get_message", "list_labels", "list_drafts", "get_draft"],
+      "ask": ["create_draft", "send_message", "reply"]
+    },
+    "drive": {
+      "kind": "http",
+      "url": "https://drivemcp.googleapis.com/mcp/v1",
+      "auth": "google",
+      "enabled": false,
+      "allow": ["search_files", "list_recent_files", "get_file_metadata", "read_file_content"]
     }
   }
+}
