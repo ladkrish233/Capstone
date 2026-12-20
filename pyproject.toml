@@ -25,6 +25,7 @@ dependencies = [
     "pandas>=3.1.1",
     "pipecat-ai[silero,webrtc]>=1.18.0",
     "psycopg[binary]>=3.3.8",
+    "py-key-value-aio[postgresql]>=0.4.6",
     "pydantic>=2.14.3",
     "pydantic-ai-harness[prompt-injection-defender,repair-tool-arguments,skills]==0.68.0",
     "pydantic-ai[slim]==2.68.0",

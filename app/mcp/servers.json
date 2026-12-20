@@ -5,6 +5,13 @@
         "command": "uvx",
         "args": ["mcp-server-fetch"],
         "allow": ["fetch"]
+      },
+      "beehive": {
+        "kind": "http",
+        "url": "https://beehive-mcp.fastmcp.app/mcp",
+        "auth": "oauth",
+        "allow": ["get_leave_balance", "get_leave_types", "get_holidays", "check_leave"],
+        "ask": ["apply_leave"]
       }
     }
   }

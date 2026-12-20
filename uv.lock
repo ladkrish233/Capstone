@@ -306,6 +306,7 @@ dependencies = [
     { name = "pandas" },
     { name = "pipecat-ai", extra = ["webrtc"] },
     { name = "psycopg", extra = ["binary"] },
+    { name = "py-key-value-aio", extra = ["postgresql"] },
     { name = "pydantic" },
     { name = "pydantic-ai" },
     { name = "pydantic-ai-harness", extra = ["prompt-injection-defender", "repair-tool-arguments", "skills"] },
@@ -343,6 +344,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "pipecat-ai", extras = ["silero", "webrtc"], specifier = ">=1.18.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.8" },
+    { name = "py-key-value-aio", extras = ["postgresql"], specifier = ">=0.4.6" },
     { name = "pydantic", specifier = ">=2.14.3" },
     { name = "pydantic-ai", extras = ["slim"], specifier = "==2.68.0" },
     { name = "pydantic-ai-harness", extras = ["prompt-injection-defender", "repair-tool-arguments", "skills"], specifier = "==0.68.0" },
@@ -2242,6 +2244,9 @@ filetree = [
 ]
 memory = [
     { name = "cachetools" },
+]
+postgresql = [
+    { name = "asyncpg" },
 ]
 
 [[package]]
