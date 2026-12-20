@@ -34,7 +34,8 @@ async def lifespan(app:FastAPI):
     # One client for the app's lifetime: connections to STT/TTS are reused.
     app.state.http=httpx.AsyncClient(timeout=60)
     app.state.sched=asyncio.create_task(scheduler.run(notify))
-    yield
+    async with app.state.brain.agent:
+        yield
     app.state.sched.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await app.state.sched
