@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -19,7 +20,7 @@ class Reminder(BaseModel):
 class CheckIn(BaseModel):
     kind: str
     note: str
-    at: datetime = Field(default_factory=datetime.now)
+    at: datetime = Field(default_factory=lambda: datetime.now(ZoneInfo("Asia/Kolkata")))
 
     @field_validator("kind")
     @classmethod
