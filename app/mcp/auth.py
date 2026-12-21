@@ -1,10 +1,10 @@
-import os 
-
+import os
 from collections.abc import Callable
 from typing import Any
 
 from fastmcp.client.auth import OAuth
 from key_value.aio.stores.postgresql import PostgreSQLStore
+from key_value.aio.wrappers.encryption.fernet import FernetEncryptionWrapper
 
 G = "https://www.googleapis.com/auth/"
 # Read-only scopes first: a write tool then fails at Google even if it slips past our ask list.
@@ -15,7 +15,13 @@ GOOGLE_SCOPES = {
 }
 
 def _store():
-    return PostgreSQLStore(url=os.environ["DATABASE_URL"],table_name="mcp_oauth")
+    return FernetEncryptionWrapper(
+        PostgreSQLStore(url=os.environ["DATABASE_URL"],
+                        table_name="mcp_oauth"),
+                        source_material=os.environ["FERNET_KEY"],
+                        salt="friend-mcp",
+                        raise_on_decryption_error=False,
+                )
 
 
 def _oauth(name : str)->OAuth:

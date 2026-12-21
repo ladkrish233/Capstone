@@ -1,11 +1,11 @@
 import logging
 
-from fastmcp.client.transports import StdioTransport,StreamableHttpTransport
+from fastmcp.client.transports import StdioTransport
 from pydantic_ai.capabilities import MCP
 from pydantic_ai.mcp import MCPToolset
 
-from app.mcp.config import Server,expand
 from app.mcp.auth import AUTH
+from app.mcp.config import Server, expand
 
 log=logging.getLogger(__name__)
 

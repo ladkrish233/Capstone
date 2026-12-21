@@ -2,9 +2,9 @@ import logging
 
 from pydantic_ai.capabilities import HandleDeferredToolCalls
 
+from app.mcp.approval import deny_all
 from app.mcp.build import build
 from app.mcp.config import load
-from app.mcp.approval import deny_all
 
 log=logging.getLogger(__name__)
 

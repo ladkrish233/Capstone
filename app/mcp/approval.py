@@ -1,4 +1,9 @@
-from pydantic_ai.tools import DeferredToolRequests, DeferredToolResults, RunContext, ToolDenied
+from pydantic_ai.tools import (
+    DeferredToolRequests,
+    DeferredToolResults,
+    RunContext,
+    ToolDenied,
+)
 
 
 async def deny_all(ctx: RunContext, requests: DeferredToolRequests) -> DeferredToolResults:

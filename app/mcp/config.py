@@ -5,9 +5,9 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel,ConfigDict,model_validator
-from app.mcp.auth import AUTH
+from pydantic import BaseModel, ConfigDict, model_validator
 
+from app.mcp.auth import AUTH
 
 log=logging.getLogger(__name__)
 PATH=Path(__file__).with_name("servers.json")
