@@ -20,6 +20,6 @@ def mcp_caps(path=None,approver=deny_all):
         if cap is not None:
             caps.append(cap)
             ask=ask or bool(s.ask)
-    if ask:
+    if ask and approver:
         caps.append(HandleDeferredToolCalls(handler=approver))
     return caps

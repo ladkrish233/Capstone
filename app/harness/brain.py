@@ -1,15 +1,18 @@
 import asyncio
+from types import SimpleNamespace
 
-from pydantic_ai import UsageLimits
+from pydantic_ai import DeferredToolRequests, UsageLimits
 from pydantic_ai_harness.step_persistence import PostgresStepStore
 
 from app.agent import build_agent
 from app.harness.capabilities import build_capabilities
 from app.harness.config import MODEL
 from app.harness.sessions import load_history, today_id
+from app.mcp.approval import decide, is_yes
 from app.models import Turn
 
 LIMITS=UsageLimits(request_limit=10,tool_calls_limit=14)
+OUT = [str, DeferredToolRequests]
 
 
 class Brain:
@@ -18,16 +21,24 @@ class Brain:
         self.caps=build_capabilities(self.store,pool)
         self.agent=build_agent(MODEL,self.caps)
         self._lock=asyncio.Lock()
-    
+        self._pending = None
+
+
     async def ask(self,message:str):
         async with self._lock:
             conv = today_id()
-            history = await load_history(self.store,conv)
-            return await self.agent.run(
-                message,
-                message_history=history,
-                conversation_id=conv,
-                usage_limits=LIMITS,
-                deps=Turn(message)
-            )
+            kw = {"conversation_id": conv, "usage_limits": LIMITS, "deps": Turn(message), "output_type": OUT}            
+            if self._pending:
+                req, msgs = self._pending
+                self._pending = None
+                r = await self.agent.run(None if is_yes(message) else message,
+                                         message_history=msgs,
+                                         deferred_tool_results=decide(req,message),**kw)
+            else:
+                r = await self.agent.run(message, message_history=await load_history(self.store, conv), **kw)
+            if isinstance(r.output,DeferredToolRequests):
+                c=r.output.approvals[0]
+                self._pending = (r.output,r.all_messages())
+                return SimpleNamespace(output=f"Confirm {c.tool_name} {c.args}? Say yes or no.")
+            return r
 

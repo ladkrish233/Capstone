@@ -90,8 +90,5 @@ def _safety_caps(pool):
             ),
     ]
 
-def _mcp_caps():
-    return mcp_caps()
-
 def build_capabilities(store,pool):
-    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps(),*_model_caps(),*_mcp_caps()]
+    return [*_memory_caps(store),*_safety_caps(pool),*_tool_caps(pool),*_plan_caps(),*_model_caps(),*mcp_caps(approver=None)]
