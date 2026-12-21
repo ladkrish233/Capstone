@@ -113,7 +113,7 @@ async def current_facts()->list[dict]:
         "where status='current' order by valid_from desc limit 30")
     return [dict(r) for r in rows] 
 
-async def refract_facts(fact_id:int)->bool:
+async def retract_facts(fact_id:int)->bool:
     r=await _get_pool().execute(
         "update memory_facts set status='retracted',valid_to=now() "
         "where id=$1 and status='current'",fact_id
