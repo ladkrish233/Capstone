@@ -5,12 +5,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from pydantic_ai import Agent  # noqa: E402
+from pydantic_ai import Agent
 
-from app.agent.builder import BASE_INSTRUCTION, MODEL  # noqa: E402
-from app.agent.tools import add_reminder as real_add, current_time_line  # noqa: E402
-from app.models import Reminder  # noqa: E402
-from app.tracker import TZ, to_ist  # noqa: E402
+from app.agent.builder import BASE_INSTRUCTION, MODEL
+from app.agent.tools import add_reminder as real_add
+from app.agent.tools import current_time_line
+from app.models import Reminder
+from app.tracker import TZ, to_ist
 
 got: list[Reminder] = []
 

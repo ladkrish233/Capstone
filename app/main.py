@@ -1,15 +1,15 @@
 import asyncio
-import logging
 import contextlib
+import logging
 from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app import tracker
-from app import scheduler
+from app import scheduler, tracker
 from app.api.chat import router as chat_router
+from app.api.facts import router as facts_router
 from app.api.reminders import router as reminder_router
 from app.api.voice import router as voice_router
 from app.api.warmup import router as warmup_router
@@ -17,8 +17,6 @@ from app.harness.brain import Brain
 from app.harness.telemetry import setup_telemetry
 from app.pool import make_pool
 from app.voice.rtc import router as rtc_router
-from app.api.facts import router as facts_router
-
 
 logger = logging.getLogger(__name__)
 

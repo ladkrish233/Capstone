@@ -1,12 +1,12 @@
 import asyncio
 import logging
-from datetime import datetime,timezone
+from datetime import UTC, datetime
 
 from app import tracker
 
 log=logging.getLogger(__name__)
 
-async def run(notify,interval=30,clock=lambda:datetime.now(timezone.utc)):
+async def run(notify,interval=30,clock=lambda:datetime.now(UTC)):
     while True:
         try:
             for r in await tracker.tick(clock()):

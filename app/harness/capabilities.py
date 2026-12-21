@@ -1,7 +1,8 @@
-import os
 import logging
+import os
 from decimal import Decimal
 
+from pydantic_ai.capabilities import ModelFallback
 from pydantic_ai_harness import DetectLoops
 from pydantic_ai_harness.compaction import (
     ClampOversizedMessages,
@@ -14,7 +15,6 @@ from pydantic_ai_harness.conversation_search import (
 )
 from pydantic_ai_harness.guardrails import InputGuardrail, OutputGuardrail
 from pydantic_ai_harness.planning import Planning
-from pydantic_ai.capabilities import ModelFallback
 from pydantic_ai_harness.prompt_injection_defender import PromptInjectionDefender
 from pydantic_ai_harness.repair_tool_arguments import RepairToolArguments
 from pydantic_ai_harness.spend import Budget, PostgresSpendStore, SpendLimits

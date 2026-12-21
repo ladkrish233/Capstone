@@ -1,10 +1,10 @@
 from datetime import datetime
 
 from dotenv import load_dotenv
-from pydantic_ai import ModelRetry,RunContext
+from pydantic_ai import ModelRetry, RunContext
 
 from app import tracker
-from app.models import CheckIn, Reminder,Turn
+from app.models import CheckIn, Reminder, Turn
 from app.tracker import TZ, to_ist
 from rag.knowledge import search_notes
 

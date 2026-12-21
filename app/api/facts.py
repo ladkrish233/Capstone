@@ -1,7 +1,7 @@
-from fastapi import APIRouter,Header,HTTPException
+from fastapi import APIRouter, Header, HTTPException
 
-from app.tracker import refract_facts,current_facts
 from app.security import check_key
+from app.tracker import current_facts, refract_facts
 
 router=APIRouter()
 

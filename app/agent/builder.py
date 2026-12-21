@@ -5,7 +5,6 @@ import logfire
 from dotenv import load_dotenv
 from pydantic_ai import Agent, Tool
 
-from app.models import Turn
 from app.agent.tools import (
     add_checkin,
     add_reminder,
@@ -13,10 +12,11 @@ from app.agent.tools import (
     get_time,
     list_checkins,
     list_reminders,
-    search_knowledge,
     profile_line,
-    remember_fact
+    remember_fact,
+    search_knowledge,
 )
+from app.models import Turn
 
 load_dotenv()
 

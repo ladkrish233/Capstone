@@ -3,11 +3,11 @@ import asyncio
 from pydantic_ai import UsageLimits
 from pydantic_ai_harness.step_persistence import PostgresStepStore
 
-from app.models import Turn
 from app.agent import build_agent
 from app.harness.capabilities import build_capabilities
 from app.harness.config import MODEL
 from app.harness.sessions import load_history, today_id
+from app.models import Turn
 
 LIMITS=UsageLimits(request_limit=10,tool_calls_limit=14)
 
