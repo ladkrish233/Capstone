@@ -131,5 +131,5 @@ async def tick(now:datetime)->list[dict]:
 
 async def release(reminder_id:int)->None:
     await _get_pool().execute(
-        "update reminders set status='pending where id=$1",reminder_id
+        "update reminders set status='pending' where id=$1",reminder_id
     )
