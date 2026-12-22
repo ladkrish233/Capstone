@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
+
 class State(StrEnum):
     ACCEPTED="accepted"
     RETRYABLE="retryable_failure"
