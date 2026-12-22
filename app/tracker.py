@@ -133,3 +133,13 @@ async def release(reminder_id:int)->None:
     await _get_pool().execute(
         "update reminders set status='pending' where id=$1",reminder_id
     )
+
+async def start_attempt(attempt_id: str, reminder_id: int, channel: str) -> None:
+    await _get_pool().execute(
+        "insert into delivery_attempts (attempt_id, reminder_id, channel, state) "
+        "values ($1, $2, $3, 'pending')", attempt_id, reminder_id, channel)
+
+async def finish_attempt(attempt_id: str, state: str, provider_id: str | None, raw: str) -> None:
+    await _get_pool().execute(
+        "update delivery_attempts set state=$2, provider_id=$3, raw=$4, updated_at=now() "
+        "where attempt_id=$1", attempt_id, state, provider_id, raw)

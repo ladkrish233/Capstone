@@ -51,3 +51,25 @@ on memory_facts (category, key) where status = 'current';
 alter table reminders drop constraint if exists reminders_status_check;
 alter table reminders add constraint reminders_status_check
     check (status in ('pending', 'fired', 'done', 'missed'));
+
+create table if not exists delivery_attempts (
+    attempt_id  text primary key,
+    reminder_id integer not null references reminders(id) on delete cascade,
+    channel     text not null,
+    state       text not null,           -- pending until the provider answers
+    provider_id text,
+    raw         text not null default '',
+    created_at  timestamptz not null default now(),
+    updated_at  timestamptz not null default now()
+);
+create index if not exists delivery_attempts_provider on delivery_attempts (channel, provider_id);
+create index if not exists delivery_attempts_reminder on delivery_attempts (reminder_id);
+
+create table if not exists channel_settings (
+    id       serial primary key,
+    name     text not null unique,        -- your label, e.g. "telegram"
+    kind     text not null,               -- which adapter: "apprise" for now
+    config   text not null,               -- encrypted JSON, e.g. {"url": "tgram://..."}
+    enabled  boolean not null default true,
+    priority integer not null default 100 -- lower number is tried first
+);
