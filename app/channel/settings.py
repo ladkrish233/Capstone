@@ -1,0 +1,32 @@
+import base64
+import hashlib
+import json
+import logging
+import os
+
+from cryptography.fernet import Fernet
+
+from app.channel.apprise_channel import AppriseChannel
+
+log = logging.getLogger(__name__)
+
+KINDS = {"apprise": lambda name, cfg: AppriseChannel(name, cfg["url"])}
+
+def _fernet()->Fernet:
+    key=hashlib.sha256(os.environ["FERNET_KEY"].encode()).digest()
+    return Fernet(base64.urlsafe_b64decode(key))
+
+def seal(config : dict)->str:
+    return _fernet().encrypt(json.dump(config).encode()).decode()
+
+def build_plan(rows : list[dict])->list:
+    plan=[]
+    for r in rows:
+        try:
+            cfg = json.loads(_fernet().decrypt(r['config'].encode()))
+            plan.append(KINDS[r['kind']](r['name'],cfg))
+        except Exception :
+            log.warning("channel %s skipped: bad config or key", r["name"])
+    return plan
+
+
