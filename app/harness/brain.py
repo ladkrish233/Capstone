@@ -25,15 +25,17 @@ class Brain:
 
 
     async def ask(self,message:str):
+        seen= self._pending
         async with self._lock:
             conv = today_id()
             kw = {"conversation_id": conv, "usage_limits": LIMITS, "deps": Turn(message), "output_type": OUT}            
             if self._pending:
+                said = message if self._pending is seen else ""
                 req, msgs = self._pending
                 self._pending = None
-                r = await self.agent.run(None if is_yes(message) else message,
+                r = await self.agent.run(None if is_yes(said) else message,
                                          message_history=msgs,
-                                         deferred_tool_results=decide(req,message),**kw)
+                                         deferred_tool_results=decide(req,said),**kw)
             else:
                 r = await self.agent.run(message, message_history=await load_history(self.store, conv), **kw)
             if isinstance(r.output,DeferredToolRequests):
