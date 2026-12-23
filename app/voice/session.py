@@ -2,13 +2,13 @@ import os
 
 import httpx
 from pipecat.audio.vad.silero import SileroVADAnalyzer
+from pipecat.audio.vad.vad_analyzer import VADParams
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.task import PipelineParams, PipelineWorker
 from pipecat.processors.audio.vad_processor import VADProcessor
 from pipecat.transports.base_transport import TransportParams
 from pipecat.transports.smallwebrtc.transport import SmallWebRTCTransport
 from pipecat.workers.runner import WorkerRunner
-from pipecat.audio.vad.vad_analyzer import VADParams
 
 from app.voice.brain_proc import BrainProcessor
 from app.voice.hosted import HostedSTT, HostedTTS
