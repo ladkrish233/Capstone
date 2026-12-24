@@ -143,3 +143,14 @@ async def finish_attempt(attempt_id: str, state: str, provider_id: str | None, r
     await _get_pool().execute(
         "update delivery_attempts set state=$2, provider_id=$3, raw=$4, updated_at=now() "
         "where attempt_id=$1", attempt_id, state, provider_id, raw)
+
+async def enabled_channels() -> list[dict]:
+    rows = await _get_pool().fetch(
+        "select name, kind, config from channel_settings "
+        "where enabled order by priority, id")
+    return [dict(r) for r in rows]
+
+
+async def attempt_count(reminder_id: int) -> int:
+    return await _get_pool().fetchval(
+        "select count(*) from delivery_attempts where reminder_id=$1", reminder_id)

@@ -14,10 +14,10 @@ KINDS = {"apprise": lambda name, cfg: AppriseChannel(name, cfg["url"])}
 
 def _fernet()->Fernet:
     key=hashlib.sha256(os.environ["FERNET_KEY"].encode()).digest()
-    return Fernet(base64.urlsafe_b64decode(key))
+    return Fernet(base64.urlsafe_b64encode(key))
 
 def seal(config : dict)->str:
-    return _fernet().encrypt(json.dump(config).encode()).decode()
+    return _fernet().encrypt(json.dumps(config).encode()).decode()
 
 def build_plan(rows : list[dict])->list:
     plan=[]

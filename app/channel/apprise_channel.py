@@ -2,6 +2,7 @@ import apprise
 
 from app.channel.base import Result, State
 
+
 class AppriseChannel:
     def __init__(self,name: str, url: str):
         self.name = name
