@@ -13,6 +13,8 @@ from app.api.facts import router as facts_router
 from app.api.reminders import router as reminder_router
 from app.api.voice import router as voice_router
 from app.api.warmup import router as warmup_router
+from app.channel.gateway import deliver
+from app.channel.settings import build_plan
 from app.harness.brain import Brain
 from app.harness.telemetry import setup_telemetry
 from app.pool import make_pool
@@ -20,8 +22,6 @@ from app.voice.rtc import router as rtc_router
 
 logger = logging.getLogger(__name__)
 
-async def notify(r: dict) -> None:
-    logger.info("REMINDER: %s", r["title"])
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -58,3 +58,16 @@ def health():
 
 # Must be last: a mount at "/" matches every path registered after it.
 app.mount("/",StaticFiles(directory="static",html=True),name="static")
+
+MAX_ATTEMPTS = 6
+
+
+async def notify(r: dict) -> None:
+    plan = build_plan(await tracker.enabled_channels())
+    if not plan:
+        logger.info("REMINDER: %s", r["title"])
+        return
+    if await tracker.attempt_count(r["id"]) >= MAX_ATTEMPTS:
+        logger.error("giving up on reminder %s", r["id"])
+        return
+    await deliver(r, plan)
