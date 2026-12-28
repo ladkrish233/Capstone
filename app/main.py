@@ -15,6 +15,7 @@ from app.api.voice import router as voice_router
 from app.api.warmup import router as warmup_router
 from app.channel.gateway import deliver
 from app.channel.settings import build_plan
+from app.channel.telegram_in import listen
 from app.harness.brain import Brain
 from app.harness.telemetry import setup_telemetry
 from app.pool import make_pool
@@ -22,24 +23,28 @@ from app.voice.rtc import router as rtc_router
 
 logger = logging.getLogger(__name__)
 
-
 @asynccontextmanager
-async def lifespan(app:FastAPI):
+async def lifespan(app: FastAPI):
     setup_telemetry()  # before Brain so agents are instrumented
-    app.state.pool=await make_pool()
+    app.state.pool = await make_pool()
     tracker.set_pool(app.state.pool)
-    app.state.brain=Brain(app.state.pool)
+    app.state.brain = Brain(app.state.pool)
     # One client for the app's lifetime: connections to STT/TTS are reused.
-    app.state.http=httpx.AsyncClient(timeout=60)
-    app.state.sched=asyncio.create_task(scheduler.run(notify))
+    app.state.http = httpx.AsyncClient(timeout=60)
+    app.state.sched = asyncio.create_task(scheduler.run(notify))
     async with app.state.brain.agent:
+        app.state.tg = asyncio.create_task(listen(app.state.brain, app.state.http))
         yield
+        app.state.tg.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await app.state.tg
     app.state.sched.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await app.state.sched
     await app.state.http.aclose()
     tracker.set_pool(None)
     await app.state.pool.close()
+
 
 app = FastAPI(lifespan=lifespan)
 

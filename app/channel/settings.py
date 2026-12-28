@@ -19,6 +19,9 @@ def _fernet()->Fernet:
 def seal(config : dict)->str:
     return _fernet().encrypt(json.dumps(config).encode()).decode()
 
+def unseal(token: str) -> dict:
+    return json.loads(_fernet().decrypt(token.encode()))
+
 def build_plan(rows : list[dict])->list:
     plan=[]
     for r in rows:
