@@ -34,6 +34,9 @@ async def lifespan(app: FastAPI):
     app.state.sched = asyncio.create_task(scheduler.run(notify))
     async with app.state.brain.agent:
         app.state.tg = asyncio.create_task(listen(app.state.brain, app.state.http))
+        app.state.tg.add_done_callback(
+            lambda t: t.cancelled() or not t.exception()
+            or logger.error("telegram stopped: %s", type(t.exception()).__name__))
         yield
         app.state.tg.cancel()
         with contextlib.suppress(asyncio.CancelledError):

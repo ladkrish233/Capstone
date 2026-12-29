@@ -12,6 +12,8 @@ from app.channel.settings import seal
 async def main(name: str, priority: int) -> None:
     url = getpass.getpass("Apprise URL (hidden): ").strip()
     AppriseChannel(name, url)  # stops here if the URL is bad
+    if name == "telegram" and not re.fullmatch(r"tgram://\d+:[\w-]+/\d+", url):
+        sys.exit("expected tgram://token/chat_id")
     conn = await asyncpg.connect(os.environ["DATABASE_URL"])
     try:
         await conn.execute(
