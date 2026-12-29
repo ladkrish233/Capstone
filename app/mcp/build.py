@@ -4,6 +4,7 @@ from fastmcp.client.transports import StdioTransport
 from pydantic_ai.capabilities import MCP
 from pydantic_ai.mcp import MCPToolset
 
+from app.mcp.optional import Optional
 from app.mcp.auth import AUTH
 from app.mcp.config import Server, expand
 
@@ -40,6 +41,7 @@ def build(name : str , s : Server):
     else:
         log.warning("mcp: kind %s not built yet, skipping %s", s.kind, name)
         return None
+    toolset = Optional(toolset)
     if s.ask:
         toolset=toolset.approval_required(lambda ctx , td , args:  td.name in s.ask)
     return MCP(
