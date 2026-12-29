@@ -1,6 +1,7 @@
 import asyncio
 import getpass
 import os
+import re
 import sys
 
 import asyncpg
