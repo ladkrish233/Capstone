@@ -23,6 +23,7 @@ dependencies = [
     "lxml>=6.1.3",
     "numpy>=2.5.4",
     "onnxruntime>=1.32.0",
+    "openlogfire[asyncpg]>=0.6.0",
     "openpyxl>=3.1.5",
     "pandas>=3.1.1",
     "pipecat-ai[silero,webrtc]>=1.18.0",
@@ -61,6 +62,9 @@ members = [
     "services/embed",
 ]
 exclude = ["services/tts"]
+
+[tool.uv.sources]
+openlogfire = { git = "https://github.com/ladkrish233/openlogfire", rev = "master" }
 
 [tool.ruff.lint]
 ignore = ["BLE001", "PLW1510", "DTZ002"]

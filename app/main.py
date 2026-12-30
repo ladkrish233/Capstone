@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    setup_telemetry()  # before Brain so agents are instrumented
+    viewer = setup_telemetry()  # before Brain so agents are instrumented
     app.state.pool = await make_pool()
     tracker.set_pool(app.state.pool)
     app.state.brain = Brain(app.state.pool)
@@ -41,6 +41,7 @@ async def lifespan(app: FastAPI):
         app.state.tg.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await app.state.tg
+    viewer.terminate()
     app.state.sched.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await app.state.sched

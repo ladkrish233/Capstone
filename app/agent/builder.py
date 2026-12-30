@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 
-import logfire
 from dotenv import load_dotenv
 from pydantic_ai import Agent, Tool
 
@@ -25,9 +24,6 @@ prompt_path=Path(__file__).parent.parent / "prompts" / "friend_v4.md"
 BASE_INSTRUCTION=prompt_path.read_text(encoding="utf-8").replace(
     "{time}","shown in Current time line"
 )
-
-logfire.configure(send_to_logfire="if-token-present")
-logfire.instrument_pydantic_ai()
 
 READ,WRITE="read","write"
 
