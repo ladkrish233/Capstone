@@ -7,10 +7,12 @@ import os
 from cryptography.fernet import Fernet
 
 from app.channel.apprise_channel import AppriseChannel
+from app.channel.twilio_call import TwilioCall
 
 log = logging.getLogger(__name__)
 
-KINDS = {"apprise": lambda name, cfg: AppriseChannel(name, cfg["url"])}
+KINDS = {"apprise": AppriseChannel, "twilio_call": TwilioCall}
+
 
 def _fernet()->Fernet:
     key=hashlib.sha256(os.environ["FERNET_KEY"].encode()).digest()
@@ -27,7 +29,7 @@ def build_plan(rows : list[dict])->list:
     for r in rows:
         try:
             cfg = json.loads(_fernet().decrypt(r['config'].encode()))
-            plan.append(KINDS[r['kind']](r['name'],cfg))
+            plan.append(KINDS[r["kind"]](r["name"], **cfg))
         except Exception :
             log.warning("channel %s skipped: bad config or key", r["name"])
     return plan
