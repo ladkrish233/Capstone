@@ -11,7 +11,10 @@ TIMEOUT=15
 class Undelivered(Exception):
     """Every channel failed for sure. The scheduler releases the reminder and tries again."""
 
-async def deliver(reminder:dict, plan:list,store = tracker)->bool:
+from app.channel.base import Channel
+
+
+async def deliver(reminder: dict, plan: list[Channel], store=tracker) -> bool:
     """Try each channel in order. True = one accepted. Raises Undelivered if all failed for sure."""
     maybe_sent=False
     for ch in plan:

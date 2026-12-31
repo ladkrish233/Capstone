@@ -10,7 +10,7 @@ class TwilioCall:
     FIELDS=("sid", "token", "from_number", "to")
 
     def __init__(self,name : str , sid : str ,token : str , from_number : str , to : str):
-        if not sid.startswith("AC") and sid.isalnum() and from_number.startswith("+") and to.startswith("+"):
+        if not (sid.startswith("AC") and sid.isalnum() and from_number.startswith("+") and to.startswith("+")):
             raise ValueError(f"channel {name}: sid starts with AC, numbers start with +")
         self.name,self.sid,self.token,self.from_number,self.to = name,sid,token,from_number,to
 

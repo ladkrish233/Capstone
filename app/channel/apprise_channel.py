@@ -4,6 +4,7 @@ from app.channel.base import Result, State
 
 
 class AppriseChannel:
+    FIELDS = ("url",)
     def __init__(self,name: str, url: str):
         self.name = name
         self._ap = apprise.Apprise()
