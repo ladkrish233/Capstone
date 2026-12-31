@@ -19,6 +19,7 @@ from app.channel.telegram_in import listen
 from app.harness.brain import Brain
 from app.harness.telemetry import setup_telemetry
 from app.pool import make_pool
+from app.voice.phone import router as phone_router
 from app.voice.rtc import router as rtc_router
 
 logger = logging.getLogger(__name__)
@@ -58,7 +59,7 @@ app.include_router(chat_router)
 app.include_router(reminder_router)
 app.include_router(rtc_router)
 app.include_router(facts_router)
-
+app.include_router(phone_router)
 
 @app.get("/health")
 def health():
