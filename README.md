@@ -59,7 +59,8 @@ Create a `.env` file in the project root. Never commit it. The app reads these w
 | `TTS_URL`, `TTS_KEY` | text-to-speech service and its key |
 | `TTS_RATE` | optional, TTS sample rate, default `22050` |
 | `EMBED_URL`, `EMBED_KEY` | embedding service and its key |
-| `LOGFIRE_TOKEN` | optional. Without it, no telemetry is sent |
+| `FERNET_KEY` | encrypts saved channels and sign-in tokens. Use the same value on every machine that shares the database |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, for Google calendar, Gmail and Drive |
 | `OPENROUTER_API_KEY` | key for the notes search and the experiments in `tests/demos/` |
 
 ## Run
@@ -71,6 +72,23 @@ uv run fastapi dev app/main.py
 - The web app is at http://127.0.0.1:8000/ and the interactive API page at http://127.0.0.1:8000/docs.
 - `GET /warmup` wakes the database and the STT, TTS and embedding services. Call it before you start talking, because cold services are slow.
 - The speech services have their own folders in `services/` and run separately.
+
+## Channels: how Friend reaches you
+
+Only the channels you add are used, lowest priority number first.
+
+```bash
+# any Apprise service (Telegram, email, SMS and more)
+uv run --env-file .env python -m app.channel.add telegram 1
+# phone calls through Twilio
+uv run --env-file .env python -m app.channel.add call 2 twilio_call
+```
+
+The Telegram URL looks like `tgram://<bot-token>/<chat-id>`. With Telegram you can also text Friend back.
+
+To talk on a call, make the app reachable over HTTPS and give that address as `public_url`. To call Friend, set your Twilio number's "A call comes in" webhook to `https://<address>/phone/incoming/call` (HTTP POST).
+
+Phone calling has not been tested on real calls, and Twilio trial accounts do not support the live audio it needs. Caller ID can be faked, so treat calling in with care.
 
 ## Call the API
 
