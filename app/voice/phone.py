@@ -1,7 +1,7 @@
 import secrets
 import time
 
-from fastapi import APIRouter, WebSocket
+from fastapi import APIRouter, Request, Response, WebSocket
 from pipecat.runner.utils import parse_telephony_websocket
 from pipecat.serializers.exotel import ExotelFrameSerializer
 from pipecat.serializers.plivo import PlivoFrameSerializer
@@ -12,6 +12,8 @@ from pipecat.transports.websocket.fastapi import (
     FastAPIWebsocketTransport,
 )
 
+from app import tracker
+from app.channel.settings import build_plan
 from app.voice.session import run_pipeline
 
 router=APIRouter()
@@ -45,6 +47,16 @@ def serializer(kind:str,data):
     if kind == "exotel":
         return ExotelFrameSerializer(sid)
     return None 
+
+@router.post("/phone/incoming/{name}")
+async def incoming(name: str, request: Request):
+    """You call Friend: the provider asks here what to do with the call."""
+    plan = build_plan(await tracker.enabled_channels())
+    channel = next((c for c in plan if c.name == name and hasattr(c, "incoming")), None)
+    reply = channel and channel.incoming(request.headers, (await request.body()).decode())
+    if not reply:
+        return Response(status_code=403)
+    return Response(reply, media_type="application/xml")
 
 @router.websocket("/phone/{ticket}")
 async def phone(websocket:WebSocket,ticket:str):
